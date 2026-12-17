@@ -1,0 +1,7 @@
+[package]
+name = "timestral"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+description = "Rust bindings for the timestral forecasting library"
+links = "timestral"

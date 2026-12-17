@@ -101,6 +101,14 @@ jobs:
           path: dist/*.tar.gz
           if-no-files-found: error
           compression-level: 0
+      - name: Upload the Rust source crate
+        if: matrix.target == 'linux-x86_64-cpu'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-rust
+          path: dist/timestral-${{ needs.version.outputs.version }}.crate
+          if-no-files-found: error
+          compression-level: 0
 
   assemble:
     needs: [version, build]
@@ -116,9 +124,10 @@ jobs:
       - name: Checksums
         working-directory: dist
         run: |
-          files=(timestral-*.tar.gz)
-          test "${#files[@]}" = 3
-          sha256sum "timestral-$VERSION-"{linux-x86_64-cpu,linux-arm64-cpu,macos-arm64-cpu}.tar.gz > SHA256SUMS
+          files=(timestral-*.tar.gz timestral-*.crate)
+          test "${#files[@]}" = 4
+          sha256sum "timestral-$VERSION-"{linux-x86_64-cpu,linux-arm64-cpu,macos-arm64-cpu}.tar.gz \
+            "timestral-$VERSION.crate" > SHA256SUMS
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: timestral-${{ env.VERSION }}
@@ -148,4 +157,4 @@ jobs:
           test "$(gh api "$repo/git/ref/heads/$GITHUB_REF_NAME" --jq .object.sha)" = "$GITHUB_SHA"
           gh api --method POST "$repo/git/refs" -f ref="refs/tags/v$VERSION" -f sha="$GITHUB_SHA" --silent
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "v$VERSION" --generate-notes SHA256SUMS timestral-*.tar.gz
+            --title "v$VERSION" --generate-notes SHA256SUMS timestral-*.tar.gz "timestral-$VERSION.crate"

@@ -106,3 +106,42 @@ Save the code as `example.c` in the project root. After the release build and mo
 cc -std=c11 -Iinclude example.c -Lbuild/release -Wl,-rpath,"$PWD/build/release" -ltimestral -o example
 ./example
 ```
+
+## Rust
+
+Download the Rust crate and the native library for your platform from the same [GitHub release](https://github.com/tetsuo/timestral.c/releases). Extract both into your project's `vendor` directory.
+
+```sh
+mkdir -p vendor
+tar -xzf timestral-1.0.1.crate -C vendor
+tar -xzf timestral-1.0.1-macos-arm64-cpu.tar.gz -C vendor
+```
+
+Add `timestral` as a path dependency in `Cargo.toml`.
+
+```toml
+[dependencies]
+timestral = { path = "vendor/timestral-1.0.1" }
+```
+
+You can load a model once and reuse it across calls and threads. This example forecasts three steps and prints the median for the first step.
+
+```rust
+fn main() -> Result<(), timestral::Error> {
+    let model = timestral::Model::load("models/Timestral-5M")?;
+    let steps = model.forecast(&[10., 12., 11., 13., 12.], 3)?;
+    println!("First median {}", steps[0][10]);
+    Ok(())
+}
+```
+
+To build, set `TIMESTRAL_LIB_DIR` to the absolute path of the extracted `lib` directory containing `libtimestral.dylib` (macOS) or `libtimestral.so` (Linux).
+
+```sh
+export TIMESTRAL_LIB_DIR="$PWD/vendor/timestral-1.0.1-macos-arm64-cpu/lib"
+cargo build
+```
+
+`forecast` takes the observations from oldest to newest and the number of steps to predict. It returns 21 quantiles per step, with the median at index `10`. Call `timestral::quantile_levels()` to see the probability for each index.
+
+`Model::forecast_with` supports batches and multivariate forecasts. It also accepts observation masks, past and known covariates, and custom options. Results follow row-major `[batch, variates, horizon]` order.

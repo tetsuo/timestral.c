@@ -68,6 +68,18 @@ for shared in OFF ON; do
   "$build/consumer"
 done
 
+crate="$work/crate"
+mkdir "$crate"
+cp -R "$src/bindings/rust"/{build.rs,src,examples} "$src/LICENSE" "$crate/"
+sed "/^\[package\]$/,/^\[/s/^version = .*/version = \"$version\"/" \
+  "$src/bindings/rust/Cargo.toml" > "$crate/Cargo.toml"
+
+export TIMESTRAL_LIB_DIR="$prefix/lib" CARGO_TARGET_DIR="$work/rust"
+crate_archive="$CARGO_TARGET_DIR/package/timestral-$version.crate"
+cargo package --manifest-path "$crate/Cargo.toml"
+tar -xzf "$crate_archive"
+cargo test --release --manifest-path "timestral-$version/Cargo.toml"
+
 export PKG_CONFIG_LIBDIR="./$name/lib/pkgconfig" PKG_CONFIG_PATH=
 for module in timestral timestral-static; do
   pkg-config --exact-version="$version" "$module"
@@ -75,4 +87,4 @@ for module in timestral timestral-static; do
   cc "$src/tests/consumer/main.c" "${flags[@]}" -Wl,-rpath,"$prefix/lib" -o "$work/$module"
   "$work/$module"
 done
-mv "$work/$name.tar.gz" "$src/dist/"
+mv "$work/$name.tar.gz" "$crate_archive" "$src/dist/"

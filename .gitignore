@@ -1,4 +1,6 @@
 /build/
+/bindings/rust/target/
+/bindings/rust/Cargo.lock
 /dist/
 /.experiment/
 __pycache__/
