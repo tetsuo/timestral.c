@@ -1,0 +1,45 @@
+.TH TIMESTRAL 1 "December 16, 2026" "Timestral" "User Commands"
+.SH NAME
+timestral \- forecast one regularly sampled series on the CPU
+.SH SYNOPSIS
+.B timestral \-\-model
+.I directory
+.RB [ \-\-csv " file" ]
+.RB [ \-\-column " name|number" ]
+.RB [ \-\-horizon " steps" ]
+.br
+.B timestral \-\-model
+.I directory
+.B \-\-values
+.I list
+.RB [ \-\-horizon " steps" ]
+.SH DESCRIPTION
+Read observations oldest first and write a JSON object with median, p10 and p90
+arrays to standard output. Timestamps are not interpreted. The latest 32768
+observations are used.
+.SH OPTIONS
+.TP
+.BI \-\-model " directory"
+Directory containing config.json and model.safetensors (required).
+.TP
+.BI \-\-csv " file"
+Read CSV, one observation per row. Omit this option or specify a dash to
+read standard input. Empty fields and nan indicate missing observations.
+.TP
+.BI \-\-column " name|number"
+Select a header name or a one-based field number. The default is the last
+field. For numeric selection or the default, a leading text label is skipped.
+.TP
+.BI \-\-values " list"
+Use comma-separated values instead of CSV. Use nan for missing observations.
+.TP
+.BI \-\-horizon " steps"
+Forecast this many steps (default 24).
+.TP
+.B \-\-help
+Print usage information.
+.SH EXIT STATUS
+0 on success, 1 for model or inference failure,
+2 for invalid arguments or input.
+.SH SEE ALSO
+.BR libtimestral (3)

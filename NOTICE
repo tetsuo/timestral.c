@@ -1,0 +1,23 @@
+timestral.c
+
+Generic CPU kernels are linked from libnn v1.0.0:
+https://github.com/tetsuo/nn/releases/tag/v1.0.0
+Revision: 17a6a880076682b266837eda0901748501727fda
+Copyright (c) 2026 The libnn contributors. MIT license: libnn-LICENSE
+under share/licenses/timestral in the installed package.
+
+The Timestral model, scaling, quantile and forecast algorithms were ported to C
+from Mistral's Timestral inference implementation:
+https://github.com/mistralai/timestral
+Revision: a534bdbd244d64f3d9d743f46c7bf6fc330ed4ff
+Upstream code is Apache-2.0: licenses/Timestral-Apache-2.0.txt in the
+source tree, Timestral-Apache-2.0.txt in the installed license directory.
+The C port is a modified implementation, not the upstream distribution.
+
+The JSON reader is built from yyjson 0.12.0:
+https://github.com/ibireme/yyjson/tree/0.12.0
+Copyright (c) 2020 YaoYuan <ibireme@gmail.com>. MIT license: yyjson-LICENSE
+in the installed license directory.
+
+Model weights are not included. Timestral-5M weights are subject to Mistral's
+Modified MIT license distributed with the checkpoint.

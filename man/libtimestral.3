@@ -1,0 +1,54 @@
+.TH LIBTIMESTRAL 3 "December 16, 2026" "Timestral" "Library Functions"
+.SH NAME
+libtimestral \- forecast time series with local FP32 Timestral checkpoints
+.SH SYNOPSIS
+.nf
+.B #include <timestral.h>
+.PP
+.BI "timestral_model *timestral_load(const char *" directory ", char *" error ", size_t " size ");"
+.B timestral_options timestral_default_options(void);
+.BI "size_t timestral_output_size(size_t " batch ", size_t " variates ", size_t " horizon ");"
+.BI "int timestral_forecast(const timestral_model *" model ", const float *" context ","
+.BI "    const uint8_t *" mask ", size_t " batch ", size_t " variates ", size_t " length ","
+.BI "    size_t " horizon ", const timestral_options *" options ", float *" out ","
+.BI "    char *" error ", size_t " size ");"
+.BI "void timestral_free(timestral_model *" model ");"
+.fi
+.SH DESCRIPTION
+.B timestral_load
+maps model.safetensors and reads config.json from the specified directory.
+The 5M, 28M, 123M and 209M FP32 checkpoints are supported.
+Keep the files unchanged until the model is freed.
+Calls may share an immutable model concurrently; wait for all calls to return
+before calling
+.BR timestral_free .
+.PP
+Supply contiguous row-major context and optional mask arrays of shape
+[batch, variates, length], oldest first. Non-finite values and zero mask
+bytes mark missing observations. Variates in one batch element can interact;
+different batch elements are independent. Pass NULL for default options
+or initialize options with
+.B timestral_default_options
+before changing individual fields.
+.PP
+.B timestral_output_size
+returns the number of floats (not bytes) to allocate, or zero on error.
+The caller owns the input and output buffers; they must not overlap.
+Output shape is [batch, variates, horizon, 21].
+.B timestral_quantile_levels
+returns the quantile levels. The median is at zero-based index 10.
+.PP
+.B timestral_forecast_covariates
+also accepts past-only and known-future channels. Known channels contain
+both the history and the forecast horizon. Only targets are forecast.
+See timestral.h for the categorical encoding and workspace size interfaces.
+.SH RETURN VALUE
+Loading returns NULL on error. Forecasting returns 0 on success,
+TIMESTRAL_ERROR on invalid input or numerical failure, or TIMESTRAL_NOMEM
+on scratch allocation failure. Discard output on error. An optional caller-owned
+error buffer receives a diagnostic; pass NULL and zero to omit it.
+.SH LINKING
+Use the CMake package timestral and link timestral::timestral.
+For pkg-config, use timestral for shared or timestral-static for static linking.
+.SH SEE ALSO
+.BR timestral (1)

@@ -1,0 +1,28 @@
+@PACKAGE_INIT@
+
+if(TARGET timestral::timestral)
+  return()
+endif()
+if(BUILD_SHARED_LIBS)
+  include("${CMAKE_CURRENT_LIST_DIR}/timestral-shared.cmake")
+else()
+  # The private CPU archive matches this build. Never search for a system nn.
+  set_and_check(_timestral_nn "@PACKAGE_CMAKE_INSTALL_LIBDIR@/timestral/libnn.a")
+  include(CMakeFindDependencyMacro)
+  find_dependency(Threads)
+  set(_timestral_blas "")
+  if(@TIMESTRAL_USE_BLAS@)
+    if(APPLE)
+      set(_timestral_blas "-framework Accelerate")
+    else()
+      find_library(_timestral_blas_path openblas REQUIRED)
+      set(_timestral_blas "${_timestral_blas_path}")
+    endif()
+  endif()
+  include("${CMAKE_CURRENT_LIST_DIR}/timestral-static.cmake")
+  set_property(TARGET timestral::timestral PROPERTY INTERFACE_LINK_LIBRARIES
+    "${_timestral_nn}" ${_timestral_blas} Threads::Threads m)
+  unset(_timestral_nn)
+  unset(_timestral_blas)
+endif()
+check_required_components(timestral)

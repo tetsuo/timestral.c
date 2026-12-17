@@ -1,0 +1,7 @@
+/build/
+/dist/
+/.experiment/
+__pycache__/
+*.pyc
+/models/
+/.vscode/

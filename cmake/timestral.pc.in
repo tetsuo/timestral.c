@@ -1,0 +1,10 @@
+prefix=${pcfiledir}/@pc_prefix@
+libdir=${pcfiledir}/..
+includedir=${prefix}/@pc_include@
+
+Name: timestral
+Description: CPU time-series forecasting with Timestral
+Version: @PROJECT_VERSION@
+Libs: @pc_libs@
+Libs.private: @pc_private@
+Cflags: -I${includedir}
